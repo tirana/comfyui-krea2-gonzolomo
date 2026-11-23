@@ -387,7 +387,7 @@
   },
   {
     "tag": "minimax-h3-image-int8",
-    "enabled": true,
+    "enabled": false,
     "unets": [
       {
         "file": "minimax_h3_image_pruned_int8_convrot.safetensors",
@@ -398,5 +398,19 @@
     "clip_file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
     "vae_url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors?download=true",
     "vae_file": "minimax_h3_image_vae_fp16.safetensors"
+  },
+  {
+    "tag": "aisha-nsfw-v5.2-bf16",
+    "enabled": true,
+    "unets": [
+      {
+        "file": "aisha_nsfw_v5_2_release_qwen21_turbo_bf16.safetensors",
+        "url": "https://civitai.com/api/download/models/3485319?fileId=3393143"
+      }
+    ],
+    "clip_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors?download=true",
+    "clip_file": "qwen3vl_8b_int8_convrot.safetensors",
+    "vae_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors?download=true",
+    "vae_file": "qwen_image_2.1_vae_bf16.safetensors"
   }
 ]
