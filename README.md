@@ -15,10 +15,8 @@ A variant's optional `loras` list is downloaded into `models/loras`.
 | Tag | UNET (`models/unet`) | Text encoder (`models/clip`) | VAE (`models/vae`) | Sampler |
 |---|---|---|---|---|
 | `krea2-gonzalomo-v4` | `gonzalomoKrea2_v40.safetensors` | `qwen3vl_4b_bf16.safetensors` (bf16 rather than fp8, for better image quality) | `qwen_image_vae.safetensors` | Krea 2 |
-| `krea2-snofs-v16` | `snofs_krea_v1_6_turbo_int8_convrot.safetensors` (SNOFS Krea 2 Turbo v1.6, int8, 12.8 GB, Civitai) | `qwen3vl_4b_bf16.safetensors` | `qwen_image_vae.safetensors` | euler / simple, 8 steps, cfg 1 |
 | `moss-jib-mix-v2` | `Jib_Mix_Moss_V2_H_int8_00001_.safetensors` (Jib Mix Moss Realistic V2, int8, Civitai) | `qwen3.5_9b_int8_convrot.safetensors` (Comfy-Org MOSS-Image) | `flux2-vae.safetensors` (Comfy-Org MOSS-Image) | er_sde, 4–12 steps, cfg 1 (8-step LoRA merged in; the author's `bong_tangent` scheduler is a custom node, not core ComfyUI) |
 | `minimax-h3-image-int8` | `minimax_h3_image_pruned_int8_convrot.safetensors` (MiniMax H3 Image, the pruned 33.1B, int8 ConvRot, Comfy-Org) | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` (Comfy-Org MiniMax-H3-Image; the same Qwen3-VL 32B encoder as H3 video) | `minimax_h3_image_vae_fp16.safetensors` (Comfy-Org MiniMax-H3-Image; the H3 video VAE does not work) | 6 steps, cfg 1, no negative prompt (step- and CFG-distilled) |
-| `aisha-nsfw-v5.2-bf16` | `aisha_nsfw_v5_2_release_qwen21_turbo_bf16.safetensors` (Aisha NSFW v5.2 Release, a Qwen Image 2.1 Turbo finetune, bf16, 13.9 GB, Civitai) | `qwen3vl_8b_int8_convrot.safetensors` | `qwen_image_2.1_vae_bf16.safetensors` | not published (the samples carry no settings); Qwen Image 2.1 Turbo's own to start: euler, 8 steps, cfg 1 |
 
 Qwen-Image 2.1 variants load the text encoder with `CLIPLoader` (type
 `qwen_image`) and encode with `TextEncodeQwenImage21`; the same files cover

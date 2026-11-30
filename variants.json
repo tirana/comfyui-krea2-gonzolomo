@@ -14,34 +14,6 @@
     "vae_file": "qwen_image_vae.safetensors"
   },
   {
-    "tag": "krea2-lustify-v10",
-    "enabled": false,
-    "unets": [
-      {
-        "file": "lustify-v10-krea-turbo-fp8.safetensors",
-        "url": "https://civitai.red/api/download/models/3112728?fileId=2997637"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors?download=true",
-    "clip_file": "qwen3vl_4b_bf16.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors?download=true",
-    "vae_file": "qwen_image_vae.safetensors"
-  },
-  {
-    "tag": "krea2-snofs-v16",
-    "enabled": true,
-    "unets": [
-      {
-        "file": "snofs_krea_v1_6_turbo_int8_convrot.safetensors",
-        "url": "https://civitai.com/api/download/models/3474402?fileId=3379299"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors?download=true",
-    "clip_file": "qwen3vl_4b_bf16.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors?download=true",
-    "vae_file": "qwen_image_vae.safetensors"
-  },
-  {
     "tag": "qwen-image-2.1-turbo",
     "enabled": false,
     "unets": [
@@ -82,19 +54,5 @@
     "clip_file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
     "vae_url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors?download=true",
     "vae_file": "minimax_h3_image_vae_fp16.safetensors"
-  },
-  {
-    "tag": "aisha-nsfw-v5.2-bf16",
-    "enabled": false,
-    "unets": [
-      {
-        "file": "aisha_nsfw_v5_2_release_qwen21_turbo_bf16.safetensors",
-        "url": "https://civitai.com/api/download/models/3485319?fileId=3393143"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors?download=true",
-    "clip_file": "qwen3vl_8b_int8_convrot.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors?download=true",
-    "vae_file": "qwen_image_2.1_vae_bf16.safetensors"
   }
 ]
