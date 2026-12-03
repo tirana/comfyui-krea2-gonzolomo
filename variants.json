@@ -1,11 +1,11 @@
 [
   {
-    "tag": "krea2-gonzalomo-v4",
-    "enabled": false,
+    "tag": "krea2-gonzalomo-v5",
+    "enabled": true,
     "unets": [
       {
-        "file": "gonzalomoKrea2_v40.safetensors",
-        "url": "https://civitai.com/api/download/models/3245099?fileId=3128457"
+        "file": "gonzaLomoKrea2_v50_fp8.safetensors",
+        "url": "https://civitai.com/api/download/models/3297338?fileId=3182523"
       }
     ],
     "clip_url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors?download=true",
