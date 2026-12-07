@@ -29,7 +29,7 @@
   },
   {
     "tag": "krea2-gonzalomo-v5-opt-rtx5090",
-    "enabled": false,
+    "enabled": true,
     "unets": [
       {
         "file": "gonzaLomoKrea2_v50_fp8.safetensors",
