@@ -37,8 +37,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir setuptools wheel ninja packaging && \
     pip install --no-cache-dir "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cu130
+# setup.py passes -std=c++17 to nvcc and the host compiler, but the ATen headers
+# of PyTorch 2.13 and later need C++20 ("C++20 or later compatible compiler is
+# required to use ATen"); SageAttention fixed this only for SageAttention 3
+# (PR #405), so the build raises the standard here.
 RUN git clone --depth 1 --branch "$SAGEATTENTION_REF" https://github.com/thu-ml/SageAttention.git /tmp/SageAttention && \
     cd /tmp/SageAttention && \
+    grep -q -- '-std=c++17' setup.py && \
+    sed -i 's/-std=c++17/-std=c++20/g' setup.py && \
     python3 setup.py bdist_wheel --dist-dir /wheels
 
 FROM sage-${OPTIMIZED} AS sage
