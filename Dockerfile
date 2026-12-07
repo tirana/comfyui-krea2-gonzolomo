@@ -6,23 +6,28 @@
 ARG TORCH_VERSION=2.14.1
 ARG TORCHVISION_VERSION=0.29.1
 ARG TORCHAUDIO_VERSION=2.11.0
-# OPTIMIZED=1 (the RTX 5090 variant) builds SageAttention 2 from source. Only
-# the stage it names is built: sage-0 is the runtime image every build already
-# pulls, so the other variants never pull the multi-GB CUDA devel image.
+# OPTIMIZED=1 (the RTX 5090 and 4090 variants) builds SageAttention 2 from
+# source, for the GPU TARGET_ARCH names (12.0 the RTX 5090, 8.9 the RTX 4090).
+# Only the stage it names is built: sage-0 is the runtime image every build
+# already pulls, so the other variants never pull the multi-GB CUDA devel image.
 ARG OPTIMIZED=0
+ARG TARGET_ARCH=12.0
 
 FROM nvidia/cuda:13.0.3-runtime-ubuntu22.04 AS sage-0
 RUN mkdir -p /wheels
 
 # SageAttention 2 needs nvcc. Its setup.py takes the target from
-# TORCH_CUDA_ARCH_LIST, so it builds on a runner with no GPU; 12.0 is the
-# RTX 5090 (Blackwell, sm_120). MAX_JOBS=2 keeps nvcc inside the runner's RAM.
+# TORCH_CUDA_ARCH_LIST, so it builds on a runner with no GPU: TARGET_ARCH 12.0
+# is the RTX 5090 (Blackwell, sm_120), 8.9 the RTX 4090 (Ada, sm_89). A wheel
+# runs only on the GPU it was built for. MAX_JOBS=2 keeps nvcc inside the
+# runner's RAM.
 FROM nvidia/cuda:13.0.3-devel-ubuntu22.04 AS sage-1
 ARG TORCH_VERSION
+ARG TARGET_ARCH
 ARG SAGEATTENTION_REF=v2.2.0
 ENV DEBIAN_FRONTEND=noninteractive \
     PIP_PREFER_BINARY=1 \
-    TORCH_CUDA_ARCH_LIST="12.0" \
+    TORCH_CUDA_ARCH_LIST="${TARGET_ARCH}" \
     MAX_JOBS=2 \
     EXT_PARALLEL=2 \
     NVCC_APPEND_FLAGS="--threads 2"

@@ -34,6 +34,7 @@ jobs:
                  | .loras = ((.loras // []) | map(.file + "|" + .url) | join(" "))
                  | .optimized = (if .optimized then "1" else "0" end)
                  | .detailer = (if .detailer then "1" else "0" end)
+                 | .target_arch = (.target_arch // "12.0")
                  | .comfyui_args = (.comfyui_args // "--reserve-vram 2"))' variants.json)
           # A push with no enabled variant builds nothing; a manual run naming
           # a tag that isn't listed fails.
@@ -122,6 +123,7 @@ jobs:
             LORAS=${{ matrix.loras }}
             OPTIMIZED=${{ matrix.optimized }}
             DETAILER=${{ matrix.detailer }}
+            TARGET_ARCH=${{ matrix.target_arch }}
             COMFYUI_ARGS=${{ matrix.comfyui_args }}
           secrets: |
             CIVITAI_TOKEN=${{ secrets.CIVITAI_TOKEN }}
