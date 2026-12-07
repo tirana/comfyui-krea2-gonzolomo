@@ -15,7 +15,7 @@
   },
   {
     "tag": "krea2-kromafine-v1",
-    "enabled": true,
+    "enabled": false,
     "unets": [
       {
         "file": "kromafineTurbo_v10_fp8.safetensors",
@@ -26,6 +26,23 @@
     "clip_file": "qwen3vl_4b_bf16.safetensors",
     "vae_url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors?download=true",
     "vae_file": "qwen_image_vae.safetensors"
+  },
+  {
+    "tag": "krea2-gonzalomo-v5-opt-rtx5090",
+    "enabled": false,
+    "unets": [
+      {
+        "file": "gonzaLomoKrea2_v50_fp8.safetensors",
+        "url": "https://civitai.com/api/download/models/3297338?fileId=3182523"
+      }
+    ],
+    "clip_url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors?download=true",
+    "clip_file": "qwen3vl_4b_bf16.safetensors",
+    "vae_url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors?download=true",
+    "vae_file": "qwen_image_vae.safetensors",
+    "optimized": true,
+    "detailer": true,
+    "comfyui_args": "--fast fp8_matrix_mult --use-sage-attention --disable-dynamic-vram"
   },
   {
     "tag": "qwen-image-2.1-turbo",

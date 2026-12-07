@@ -31,8 +31,13 @@ jobs:
           matrix=$(jq -c --arg v "$VARIANT" \
             'map(select(if $v == "all" then .enabled else .tag == $v end)
                  | .unets = (.unets | map(.file + "|" + .url) | join(" "))
-                 | .loras = ((.loras // []) | map(.file + "|" + .url) | join(" ")))' variants.json)
-          if [ "$matrix" = "[]" ]; then
+                 | .loras = ((.loras // []) | map(.file + "|" + .url) | join(" "))
+                 | .optimized = (if .optimized then "1" else "0" end)
+                 | .detailer = (if .detailer then "1" else "0" end)
+                 | .comfyui_args = (.comfyui_args // "--reserve-vram 2"))' variants.json)
+          # A push with no enabled variant builds nothing; a manual run naming
+          # a tag that isn't listed fails.
+          if [ "$matrix" = "[]" ] && [ "$VARIANT" != "all" ]; then
             echo "No variant matches '$VARIANT'" >&2
             exit 1
           fi
@@ -42,6 +47,7 @@ jobs:
   # disk cleanup below applies to every build.
   build-and-push:
     needs: setup
+    if: needs.setup.outputs.matrix != '[]'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -114,6 +120,9 @@ jobs:
             VAE_URL=${{ matrix.vae_url }}
             VAE_FILE=${{ matrix.vae_file }}
             LORAS=${{ matrix.loras }}
+            OPTIMIZED=${{ matrix.optimized }}
+            DETAILER=${{ matrix.detailer }}
+            COMFYUI_ARGS=${{ matrix.comfyui_args }}
           secrets: |
             CIVITAI_TOKEN=${{ secrets.CIVITAI_TOKEN }}
             HF_TOKEN=${{ secrets.HF_TOKEN }}

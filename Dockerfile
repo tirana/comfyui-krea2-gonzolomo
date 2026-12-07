@@ -1,4 +1,48 @@
 # syntax=docker/dockerfile:1
+
+# torch for every variant (step 3) and for the SageAttention build below, one
+# version for both so the compiled wheel matches the torch it runs with.
+# torchvision 0.29.1 needs torch 2.14 or newer; torchaudio 2.11 pins no torch.
+ARG TORCH_VERSION=2.14.1
+ARG TORCHVISION_VERSION=0.29.1
+ARG TORCHAUDIO_VERSION=2.11.0
+# OPTIMIZED=1 (the RTX 5090 variant) builds SageAttention 2 from source. Only
+# the stage it names is built: sage-0 is the runtime image every build already
+# pulls, so the other variants never pull the multi-GB CUDA devel image.
+ARG OPTIMIZED=0
+
+FROM nvidia/cuda:13.0.3-runtime-ubuntu22.04 AS sage-0
+RUN mkdir -p /wheels
+
+# SageAttention 2 needs nvcc. Its setup.py takes the target from
+# TORCH_CUDA_ARCH_LIST, so it builds on a runner with no GPU; 12.0 is the
+# RTX 5090 (Blackwell, sm_120). MAX_JOBS=2 keeps nvcc inside the runner's RAM.
+FROM nvidia/cuda:13.0.3-devel-ubuntu22.04 AS sage-1
+ARG TORCH_VERSION
+ARG SAGEATTENTION_REF=v2.2.0
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_PREFER_BINARY=1 \
+    TORCH_CUDA_ARCH_LIST="12.0" \
+    MAX_JOBS=2 \
+    EXT_PARALLEL=2 \
+    NVCC_APPEND_FLAGS="--threads 2"
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    python3 \
+    python3-pip \
+    python3-dev \
+    build-essential \
+    ninja-build \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir setuptools wheel ninja packaging && \
+    pip install --no-cache-dir "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cu130
+RUN git clone --depth 1 --branch "$SAGEATTENTION_REF" https://github.com/thu-ml/SageAttention.git /tmp/SageAttention && \
+    cd /tmp/SageAttention && \
+    python3 setup.py bdist_wheel --dist-dir /wheels
+
+FROM sage-${OPTIMIZED} AS sage
+
 FROM nvidia/cuda:13.0.3-runtime-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -35,10 +79,63 @@ ARG COMFYUI_VERSION=v0.46.0
 RUN git clone --depth 1 --branch "$COMFYUI_VERSION" https://github.com/Comfy-Org/ComfyUI.git /workspace/ComfyUI
 
 # 3. Install PyTorch from official index + ComfyUI dependencies
+ARG TORCH_VERSION
+ARG TORCHVISION_VERSION
+ARG TORCHAUDIO_VERSION
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130 && \
+    pip install --no-cache-dir "torch==${TORCH_VERSION}" "torchvision==${TORCHVISION_VERSION}" "torchaudio==${TORCHAUDIO_VERSION}" --index-url https://download.pytorch.org/whl/cu130 && \
     pip install --no-cache-dir -r /workspace/ComfyUI/requirements.txt && \
     pip install --no-cache-dir runpod websocket-client
+
+# 3a. SageAttention 2 (OPTIMIZED=1): the wheel from the sage stage. No separate
+# triton install: torch brings the one it needs.
+# Mounted, not copied, so the other variants get no extra layer.
+ARG OPTIMIZED
+RUN --mount=type=bind,from=sage,source=/wheels,target=/tmp/wheels \
+    if [ "$OPTIMIZED" = "1" ]; then \
+        pip install --no-cache-dir /tmp/wheels/sageattention-*.whl && \
+        python3 -c "import importlib.metadata as m; v = m.version('sageattention'); print('sageattention', v); assert v.startswith('2.'), v"; \
+    fi
+
+# 3b. FaceDetailer (DETAILER=1): Impact Pack and its Subpack at pinned tags, and
+# the face detector at a pinned Hugging Face revision, checked by SHA256. The
+# packs' requirements install under a constraints file of the installed torch
+# packages, so ultralytics cannot replace the cu130 torch.
+ARG DETAILER=0
+ARG IMPACT_PACK_REF=9.3.1
+ARG IMPACT_SUBPACK_REF=1.3.6
+ARG FACE_MODEL_URL=https://huggingface.co/Bingsu/adetailer/resolve/53cc19de382014514d9d4038601d261a7faa9b7b/face_yolov8m.pt
+ARG FACE_MODEL_SHA256=717923c19b3f4bbf5250b728f1fa6b2cb72a33aed1d236ea9caf0e21ad943e5f
+RUN if [ "$DETAILER" = "1" ]; then \
+        set -e; \
+        cd /workspace/ComfyUI/custom_nodes; \
+        git clone --depth 1 --branch "$IMPACT_PACK_REF" https://github.com/ltdrdata/ComfyUI-Impact-Pack.git; \
+        git clone --depth 1 --branch "$IMPACT_SUBPACK_REF" https://github.com/ltdrdata/ComfyUI-Impact-Subpack.git; \
+        pip freeze | grep -iE '^(torch|torchvision|torchaudio|triton|nvidia-)' > /tmp/torch-constraints.txt; \
+        pip install --no-cache-dir -c /tmp/torch-constraints.txt \
+            -r ComfyUI-Impact-Pack/requirements.txt \
+            -r ComfyUI-Impact-Subpack/requirements.txt; \
+        rm -f /tmp/torch-constraints.txt; \
+        python3 -c "import torch; v = torch.__version__; print('torch', v); assert v == '${TORCH_VERSION}+cu130', v"; \
+        mkdir -p /workspace/ComfyUI/models/ultralytics/bbox; \
+        curl -L -f --retry 5 --retry-all-errors --retry-delay 10 "$FACE_MODEL_URL" \
+            -o /workspace/ComfyUI/models/ultralytics/bbox/face_yolov8m.pt; \
+        echo "$FACE_MODEL_SHA256  /workspace/ComfyUI/models/ultralytics/bbox/face_yolov8m.pt" | sha256sum -c -; \
+    fi
+
+# 3c. Checks on the CPU, no GPU needed (DETAILER=1). ComfyUI's CI quick test
+# loads every custom node and exits, so a broken import or a first-run install
+# fails the build here instead of on a cold start. Then the face detector is
+# loaded the way the Subpack loads it (a weights_only safe load).
+RUN --mount=type=bind,source=scripts/check_detailer.py,target=/tmp/check_detailer.py \
+    if [ "$DETAILER" = "1" ]; then \
+        cd /workspace/ComfyUI && \
+        python3 main.py --cpu --quick-test-for-ci && \
+        python3 /tmp/check_detailer.py; \
+    fi
+
+# 3d. Bytecode (OPTIMIZED=1), so a cold start skips compiling ComfyUI's Python.
+RUN if [ "$OPTIMIZED" = "1" ]; then python3 -m compileall -q /workspace/ComfyUI; fi
 
 # 4. Download the variant's models. The workflow's build matrix passes the
 # URLs and file names (UNETS is space-separated "file|url" pairs, so one image
@@ -79,7 +176,11 @@ RUN --mount=type=secret,id=CIVITAI_TOKEN,required=false \
         dl "${l#*|}" "/workspace/ComfyUI/models/loras/${l%%|*}"; \
     done
 
-# 5. Copy Serverless Handler
+# 5. Copy Serverless Handler. COMFYUI_ARGS are ComfyUI's launch flags beyond
+# --listen/--port/--disable-auto-launch (rpc_handler.py); an endpoint's own
+# COMFYUI_ARGS environment variable replaces them without a rebuild.
+ARG COMFYUI_ARGS="--reserve-vram 2"
+ENV COMFYUI_ARGS="${COMFYUI_ARGS}"
 COPY rpc_handler.py /workspace/rpc_handler.py
 
 WORKDIR /workspace
