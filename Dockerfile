@@ -6,21 +6,20 @@
 ARG TORCH_VERSION=2.14.1
 ARG TORCHVISION_VERSION=0.29.1
 ARG TORCHAUDIO_VERSION=2.11.0
-# OPTIMIZED=1 (the RTX 5090 and 4090 variants) builds SageAttention 2 from
-# source, for the GPU TARGET_ARCH names (12.0 the RTX 5090, 8.9 the RTX 4090).
-# Only the stage it names is built: sage-0 is the runtime image every build
-# already pulls, so the other variants never pull the multi-GB CUDA devel image.
+# OPTIMIZED=1 (the RTX 4090 variant) builds SageAttention 2 from source, for
+# the GPU TARGET_ARCH names (8.9, the RTX 4090). Only the stage it names is
+# built: sage-0 is the runtime image every build already pulls, so the other
+# variants never pull the multi-GB CUDA devel image.
 ARG OPTIMIZED=0
-ARG TARGET_ARCH=12.0
+ARG TARGET_ARCH=8.9
 
 FROM nvidia/cuda:13.0.3-runtime-ubuntu22.04 AS sage-0
 RUN mkdir -p /wheels
 
 # SageAttention 2 needs nvcc. Its setup.py takes the target from
-# TORCH_CUDA_ARCH_LIST, so it builds on a runner with no GPU: TARGET_ARCH 12.0
-# is the RTX 5090 (Blackwell, sm_120), 8.9 the RTX 4090 (Ada, sm_89). A wheel
-# runs only on the GPU it was built for. MAX_JOBS=2 keeps nvcc inside the
-# runner's RAM.
+# TORCH_CUDA_ARCH_LIST, so it builds on a runner with no GPU: TARGET_ARCH 8.9
+# is the RTX 4090 (Ada, sm_89). A wheel runs only on the GPU it was built for.
+# MAX_JOBS=2 keeps nvcc inside the runner's RAM.
 FROM nvidia/cuda:13.0.3-devel-ubuntu22.04 AS sage-1
 ARG TORCH_VERSION
 ARG TARGET_ARCH
@@ -108,44 +107,7 @@ RUN --mount=type=bind,from=sage,source=/wheels,target=/tmp/wheels \
         python3 -c "import importlib.metadata as m; v = m.version('sageattention'); print('sageattention', v); assert v.startswith('2.'), v"; \
     fi
 
-# 3b. FaceDetailer (DETAILER=1): Impact Pack and its Subpack at pinned tags, and
-# the face detector at a pinned Hugging Face revision, checked by SHA256. The
-# packs' requirements install under a constraints file of the installed torch
-# packages, so ultralytics cannot replace the cu130 torch.
-ARG DETAILER=0
-ARG IMPACT_PACK_REF=9.3.1
-ARG IMPACT_SUBPACK_REF=1.3.6
-ARG FACE_MODEL_URL=https://huggingface.co/Bingsu/adetailer/resolve/53cc19de382014514d9d4038601d261a7faa9b7b/face_yolov8m.pt
-ARG FACE_MODEL_SHA256=717923c19b3f4bbf5250b728f1fa6b2cb72a33aed1d236ea9caf0e21ad943e5f
-RUN if [ "$DETAILER" = "1" ]; then \
-        set -e; \
-        cd /workspace/ComfyUI/custom_nodes; \
-        git clone --depth 1 --branch "$IMPACT_PACK_REF" https://github.com/ltdrdata/ComfyUI-Impact-Pack.git; \
-        git clone --depth 1 --branch "$IMPACT_SUBPACK_REF" https://github.com/ltdrdata/ComfyUI-Impact-Subpack.git; \
-        pip freeze | grep -iE '^(torch|torchvision|torchaudio|triton|nvidia-)' > /tmp/torch-constraints.txt; \
-        pip install --no-cache-dir -c /tmp/torch-constraints.txt \
-            -r ComfyUI-Impact-Pack/requirements.txt \
-            -r ComfyUI-Impact-Subpack/requirements.txt; \
-        rm -f /tmp/torch-constraints.txt; \
-        python3 -c "import torch; v = torch.__version__; print('torch', v); assert v == '${TORCH_VERSION}+cu130', v"; \
-        mkdir -p /workspace/ComfyUI/models/ultralytics/bbox; \
-        curl -L -f --retry 5 --retry-all-errors --retry-delay 10 "$FACE_MODEL_URL" \
-            -o /workspace/ComfyUI/models/ultralytics/bbox/face_yolov8m.pt; \
-        echo "$FACE_MODEL_SHA256  /workspace/ComfyUI/models/ultralytics/bbox/face_yolov8m.pt" | sha256sum -c -; \
-    fi
-
-# 3c. Checks on the CPU, no GPU needed (DETAILER=1). ComfyUI's CI quick test
-# loads every custom node and exits, so a broken import or a first-run install
-# fails the build here instead of on a cold start. Then the face detector is
-# loaded the way the Subpack loads it (a weights_only safe load).
-RUN --mount=type=bind,source=scripts/check_detailer.py,target=/tmp/check_detailer.py \
-    if [ "$DETAILER" = "1" ]; then \
-        cd /workspace/ComfyUI && \
-        python3 main.py --cpu --quick-test-for-ci && \
-        python3 /tmp/check_detailer.py; \
-    fi
-
-# 3d. Bytecode (OPTIMIZED=1), so a cold start skips compiling ComfyUI's Python.
+# 3b. Bytecode (OPTIMIZED=1), so a cold start skips compiling ComfyUI's Python.
 RUN if [ "$OPTIMIZED" = "1" ]; then python3 -m compileall -q /workspace/ComfyUI; fi
 
 # 4. Download the variant's models. The workflow's build matrix passes the
