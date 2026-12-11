@@ -6,10 +6,11 @@
 ARG TORCH_VERSION=2.14.1
 ARG TORCHVISION_VERSION=0.29.1
 ARG TORCHAUDIO_VERSION=2.11.0
-# OPTIMIZED=1 (the RTX 4090 variant) builds SageAttention 2 from source, for
-# the GPU TARGET_ARCH names (8.9, the RTX 4090). Only the stage it names is
-# built: sage-0 is the runtime image every build already pulls, so the other
-# variants never pull the multi-GB CUDA devel image.
+# OPTIMIZED=1 (the RTX 3090/4090 variants) builds SageAttention 2 from source,
+# for the GPUs TARGET_ARCH names (8.9 the RTX 4090; "8.6;8.9" the 3090 and
+# 4090). Only the stage it names is built: sage-0 is the runtime image every
+# build already pulls, so the other variants never pull the multi-GB CUDA devel
+# image.
 ARG OPTIMIZED=0
 ARG TARGET_ARCH=8.9
 
@@ -18,7 +19,8 @@ RUN mkdir -p /wheels
 
 # SageAttention 2 needs nvcc. Its setup.py takes the target from
 # TORCH_CUDA_ARCH_LIST, so it builds on a runner with no GPU: TARGET_ARCH 8.9
-# is the RTX 4090 (Ada, sm_89). A wheel runs only on the GPU it was built for.
+# is the RTX 4090 (Ada, sm_89), 8.6 the RTX 3090 (Ampere, sm_86); a list builds
+# the kernels for each. A wheel runs only on the GPUs it was built for.
 # MAX_JOBS=2 keeps nvcc inside the runner's RAM.
 FROM nvidia/cuda:13.0.3-devel-ubuntu22.04 AS sage-1
 ARG TORCH_VERSION

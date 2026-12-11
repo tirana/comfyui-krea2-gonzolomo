@@ -15,7 +15,9 @@ A variant's optional `loras` list is downloaded into `models/loras`.
 | Tag | UNET (`models/unet`) | Text encoder (`models/clip`) | VAE (`models/vae`) | Sampler |
 |---|---|---|---|---|
 | `krea2-gonzalomo-v5-opt-rtx4090` | `gonzaLomoKrea2_v50_fp8.safetensors` (GonzaLomo Krea 2 v5.0, fp8, Civitai), plus SageAttention 2.2.0 built for the RTX 4090 | `qwen3vl_4b_bf16.safetensors` (bf16 rather than fp8, for better image quality) | `qwen_image_vae.safetensors` | Krea 2 |
+| `krea2-gonzalomo-redefined-v1-opt-rtx4090` | `GonzalomoRedefinedFp8.safetensors` (GonzaLomo ReDefined Krea 2 Fp8 v1.0, OGMustard's block merge of GonzaLomo v5 and FinePorn v7, fp8, Civitai), plus SageAttention 2.2.0 built for the RTX 4090 | `qwen3vl_4b_bf16.safetensors` | `qwen_image_vae.safetensors` | Krea 2 (the author's: euler or er_sde, 6–12 steps, cfg 1) |
 | `moss-jib-mix-v2` | `Jib_Mix_Moss_V2_H_int8_00001_.safetensors` (Jib Mix Moss Realistic V2, int8, Civitai) | `qwen3.5_9b_int8_convrot.safetensors` (Comfy-Org MOSS-Image) | `flux2-vae.safetensors` (Comfy-Org MOSS-Image) | er_sde, 4–12 steps, cfg 1 (8-step LoRA merged in; the author's `bong_tangent` scheduler is a custom node, not core ComfyUI) |
+| `snofs-moss-v1.1-opt-rtx3090-4090` | `snofsMossV1_1_SFT_int8ConvRot.safetensors` (SNOFS Moss v1.1, Ashen3's full finetune of MOSS Image for explicit content, int8 ConvRot, Civitai), plus SageAttention 2.2.0 built for the RTX 3090 and 4090 | `qwen3.5_9b_int8_convrot.safetensors` (Comfy-Org MOSS-Image) | `flux2-vae.safetensors` (Comfy-Org MOSS-Image) | not given by the author |
 | `minimax-h3-image-int8` | `minimax_h3_image_pruned_int8_convrot.safetensors` (MiniMax H3 Image, the pruned 33.1B, int8 ConvRot, Comfy-Org) | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` (Comfy-Org MiniMax-H3-Image; the same Qwen3-VL 32B encoder as H3 video) | `minimax_h3_image_vae_fp16.safetensors` (Comfy-Org MiniMax-H3-Image; the H3 video VAE does not work) | 6 steps, cfg 1, no negative prompt (step- and CFG-distilled) |
 
 Qwen-Image 2.1 variants load the text encoder with `CLIPLoader` (type
@@ -40,12 +42,16 @@ published release (https://github.com/Comfy-Org/ComfyUI/releases/latest) and
 bump it when a new one ships. MOSS Image needs v0.42.0 or newer, MiniMax H3
 Image v0.45.0 or newer.
 
-`krea2-gonzalomo-v5-opt-rtx4090` is GonzaLomo v5 for a 24 GB RTX 4090. Three
-optional `variants.json` fields set it up:
+`krea2-gonzalomo-v5-opt-rtx4090` is GonzaLomo v5 for a 24 GB RTX 4090;
+`krea2-gonzalomo-redefined-v1-opt-rtx4090` is built the same way, and
+`snofs-moss-v1.1-opt-rtx3090-4090` for an RTX 3090 or 4090. Three optional
+`variants.json` fields set them up:
 - `optimized`: SageAttention 2 compiled from source in a CUDA devel stage that
-  only this variant pulls, plus Python bytecode compiled at build time;
-- `target_arch`: the GPU SageAttention is compiled for (`8.9`, the RTX 4090,
-  when left out). The wheel runs only on that GPU;
+  only these variants pull, plus Python bytecode compiled at build time;
+- `target_arch`: the GPUs SageAttention is compiled for (`8.9`, the RTX 4090,
+  when left out; `8.6;8.9` the RTX 3090 and 4090, a longer build). The wheel
+  runs only on those GPUs. `--fast fp8_matrix_mult` does nothing on a 3090,
+  which has no fp8;
 - `comfyui_args`: ComfyUI's launch flags (`--reserve-vram 2` when left out).
   `rpc_handler.py` reads them from the `COMFYUI_ARGS` environment variable, so
   setting `COMFYUI_ARGS` on the endpoint changes them without a rebuild:
