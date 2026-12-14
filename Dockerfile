@@ -6,7 +6,7 @@
 ARG TORCH_VERSION=2.14.1
 ARG TORCHVISION_VERSION=0.29.1
 ARG TORCHAUDIO_VERSION=2.11.0
-# OPTIMIZED=1 (the RTX 3090/4090 variants) builds SageAttention 2 from source,
+# OPTIMIZED=1 (the RTX 4090 variants) builds SageAttention 2 from source,
 # for the GPUs TARGET_ARCH names (8.9 the RTX 4090; "8.6;8.9" the 3090 and
 # 4090). Only the stage it names is built: sage-0 is the runtime image every
 # build already pulls, so the other variants never pull the multi-GB CUDA devel

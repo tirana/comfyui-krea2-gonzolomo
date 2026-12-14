@@ -18,7 +18,7 @@
   },
   {
     "tag": "krea2-gonzalomo-redefined-v1-opt-rtx4090",
-    "enabled": true,
+    "enabled": false,
     "unets": [
       {
         "file": "GonzalomoRedefinedFp8.safetensors",
@@ -60,23 +60,6 @@
     "clip_file": "qwen3.5_9b_int8_convrot.safetensors",
     "vae_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors?download=true",
     "vae_file": "flux2-vae.safetensors"
-  },
-  {
-    "tag": "snofs-moss-v1.1-opt-rtx3090-4090",
-    "enabled": true,
-    "unets": [
-      {
-        "file": "snofsMossV1_1_SFT_int8ConvRot.safetensors",
-        "url": "https://civitai.red/api/download/models/3502900?fileId=3415935"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors?download=true",
-    "clip_file": "qwen3.5_9b_int8_convrot.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors?download=true",
-    "vae_file": "flux2-vae.safetensors",
-    "optimized": true,
-    "target_arch": "8.6;8.9",
-    "comfyui_args": "--fast fp8_matrix_mult --use-sage-attention --reserve-vram 2"
   },
   {
     "tag": "minimax-h3-image-int8",
