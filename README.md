@@ -17,7 +17,9 @@ A variant's optional `loras` list is downloaded into `models/loras`.
 | `krea2-gonzalomo-v5-opt-rtx4090` | `gonzaLomoKrea2_v50_fp8.safetensors` (GonzaLomo Krea 2 v5.0, fp8, Civitai), plus SageAttention 2.2.0 built for the RTX 4090 | `qwen3vl_4b_bf16.safetensors` (bf16 rather than fp8, for better image quality) | `qwen_image_vae.safetensors` | Krea 2 |
 | `krea2-gonzalomo-redefined-v1-opt-rtx4090` | `GonzalomoRedefinedFp8.safetensors` (GonzaLomo ReDefined Krea 2 Fp8 v1.0, OGMustard's block merge of GonzaLomo v5 and FinePorn v7, fp8, Civitai), plus SageAttention 2.2.0 built for the RTX 4090 | `qwen3vl_4b_bf16.safetensors` | `qwen_image_vae.safetensors` | Krea 2 (the author's: euler or er_sde, 6–12 steps, cfg 1) |
 | `moss-jib-mix-v2` | `Jib_Mix_Moss_V2_H_int8_00001_.safetensors` (Jib Mix Moss Realistic V2, int8, Civitai) | `qwen3.5_9b_int8_convrot.safetensors` (Comfy-Org MOSS-Image) | `flux2-vae.safetensors` (Comfy-Org MOSS-Image) | er_sde, 4–12 steps, cfg 1 (8-step LoRA merged in; the author's `bong_tangent` scheduler is a custom node, not core ComfyUI) |
+| `moss-gonzalomo-v2-flex-opt-rtx3090-4090` | `gonzaLomoMoss_v20_flex_int8_convrot.safetensors` (GonzaLomo MOSS v2.0 Flex, GBRX, int8 ConvRot, Civitai), plus SageAttention 2.2.0 built for the RTX 3090 and 4090 | `qwen3.5_9b_int8_convrot.safetensors` (Comfy-Org MOSS-Image) | `flux2-vae.safetensors` (Comfy-Org MOSS-Image) | res_2m / er_sde / euler, simple or beta, 10–20 steps (sweet spot ~15), cfg 1.0–2.0 (reduced DMD turbo LoRA merged in) |
 | `minimax-h3-image-int8` | `minimax_h3_image_pruned_int8_convrot.safetensors` (MiniMax H3 Image, the pruned 33.1B, int8 ConvRot, Comfy-Org) | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` (Comfy-Org MiniMax-H3-Image; the same Qwen3-VL 32B encoder as H3 video) | `minimax_h3_image_vae_fp16.safetensors` (Comfy-Org MiniMax-H3-Image; the H3 video VAE does not work) | 6 steps, cfg 1, no negative prompt (step- and CFG-distilled) |
+| `fineview-h3i-v2-int8` | `FineView-MMh3image-v2-int8-pruned-Comfy.safetensors` (FineView 欢视 \| H3I 0Day v2.0, unlocked MiniMax H3 Image finetune, int8, Civitai) | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` (Comfy-Org MiniMax-H3-Image) | `minimax_h3_image_vae_fp16.safetensors` (Comfy-Org MiniMax-H3-Image) | 8 steps, cfg 1, shift 4.44–5, optimized for 4 MP (retains 16 MP and edit support) |
 
 Qwen-Image 2.1 variants load the text encoder with `CLIPLoader` (type
 `qwen_image`) and encode with `TextEncodeQwenImage21`; the same files cover
@@ -42,7 +44,8 @@ bump it when a new one ships. MOSS Image needs v0.42.0 or newer, MiniMax H3
 Image v0.45.0 or newer.
 
 `krea2-gonzalomo-v5-opt-rtx4090` is GonzaLomo v5 for a 24 GB RTX 4090;
-`krea2-gonzalomo-redefined-v1-opt-rtx4090` is built the same way. Three
+`krea2-gonzalomo-redefined-v1-opt-rtx4090` is built the same way, and
+`moss-gonzalomo-v2-flex-opt-rtx3090-4090` for an RTX 3090 or 4090. Three
 optional `variants.json` fields set them up:
 - `optimized`: SageAttention 2 compiled from source in a CUDA devel stage that
   only these variants pull, plus Python bytecode compiled at build time;

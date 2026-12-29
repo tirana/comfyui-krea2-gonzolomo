@@ -62,12 +62,43 @@
     "vae_file": "flux2-vae.safetensors"
   },
   {
+    "tag": "moss-gonzalomo-v2-flex-opt-rtx3090-4090",
+    "enabled": true,
+    "unets": [
+      {
+        "file": "gonzaLomoMoss_v20_flex_int8_convrot.safetensors",
+        "url": "https://civitai.red/api/download/models/3524740?fileId=3444117"
+      }
+    ],
+    "clip_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors?download=true",
+    "clip_file": "qwen3.5_9b_int8_convrot.safetensors",
+    "vae_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors?download=true",
+    "vae_file": "flux2-vae.safetensors",
+    "optimized": true,
+    "target_arch": "8.6;8.9",
+    "comfyui_args": "--fast fp8_matrix_mult --use-sage-attention --reserve-vram 2"
+  },
+  {
     "tag": "minimax-h3-image-int8",
     "enabled": false,
     "unets": [
       {
         "file": "minimax_h3_image_pruned_int8_convrot.safetensors",
         "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors?download=true"
+      }
+    ],
+    "clip_url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors?download=true",
+    "clip_file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "vae_url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors?download=true",
+    "vae_file": "minimax_h3_image_vae_fp16.safetensors"
+  },
+  {
+    "tag": "fineview-h3i-v2-int8",
+    "enabled": true,
+    "unets": [
+      {
+        "file": "FineView-MMh3image-v2-int8-pruned-Comfy.safetensors",
+        "url": "https://civitai.red/api/download/models/3518368?fileId=3436007"
       }
     ],
     "clip_url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors?download=true",
