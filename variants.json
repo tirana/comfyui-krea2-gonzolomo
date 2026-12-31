@@ -65,84 +65,6 @@
     "vae_file": "qwen_image_2.1_vae_bf16.safetensors"
   },
   {
-    "tag": "qwen21-omni-v2-opt-rtx4090",
-    "enabled": false,
-    "unets": [
-      {
-        "file": "qwen_image_2.1_int8_convrot.safetensors",
-        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors?download=true"
-      }
-    ],
-    "loras": [
-      {
-        "file": "chatrlabs-omni-lora-v0.2-bf16.safetensors",
-        "url": "https://civitai.red/api/download/models/3526648?fileId=3446542"
-      },
-      {
-        "file": "chatrlabs-omni-turbo-v0.2-8step-fp32.safetensors",
-        "url": "https://civitai.red/api/download/models/3526648?fileId=3446548"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors?download=true",
-    "clip_file": "qwen3vl_8b_int8_convrot.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors?download=true",
-    "vae_file": "qwen_image_2.1_vae_bf16.safetensors",
-    "optimized": true,
-    "target_arch": "8.9",
-    "comfyui_args": "--fast fp8_matrix_mult --use-sage-attention --reserve-vram 2"
-  },
-  {
-    "tag": "qwen21-ray-edit-turbo-v13-opt-rtx4090",
-    "enabled": false,
-    "unets": [
-      {
-        "file": "ray_qwen21_edit_turbo_v13_int8_convrot.safetensors",
-        "url": "https://civitai.red/api/download/models/3395380?fileId=3285289"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors?download=true",
-    "clip_file": "qwen3vl_8b_int8_convrot.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors?download=true",
-    "vae_file": "qwen_image_2.1_vae_bf16.safetensors",
-    "optimized": true,
-    "target_arch": "8.9",
-    "comfyui_args": "--fast fp8_matrix_mult --use-sage-attention --reserve-vram 2"
-  },
-  {
-    "tag": "noct-q-v4-base-opt-rtx4090",
-    "enabled": false,
-    "unets": [
-      {
-        "file": "NoctQ_V4_int8_convrot.safetensors",
-        "url": "https://civitai.red/api/download/models/3372040?fileId=3260131"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors?download=true",
-    "clip_file": "qwen3vl_8b_int8_convrot.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors?download=true",
-    "vae_file": "qwen_image_2.1_vae_bf16.safetensors",
-    "optimized": true,
-    "target_arch": "8.9",
-    "comfyui_args": "--fast fp8_matrix_mult --use-sage-attention --reserve-vram 2"
-  },
-  {
-    "tag": "qwen21-crossfade-v1-opt-rtx4090",
-    "enabled": false,
-    "unets": [
-      {
-        "file": "Crossfade_v1_qwen2.1_int8_convrot.safetensors",
-        "url": "https://civitai.red/api/download/models/3511783?fileId=3427933"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors?download=true",
-    "clip_file": "qwen3vl_8b_int8_convrot.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors?download=true",
-    "vae_file": "qwen_image_2.1_vae_bf16.safetensors",
-    "optimized": true,
-    "target_arch": "8.9",
-    "comfyui_args": "--fast fp8_matrix_mult --use-sage-attention --reserve-vram 2"
-  },
-  {
     "tag": "moss-jib-mix-v2",
     "enabled": false,
     "unets": [
@@ -155,6 +77,57 @@
     "clip_file": "qwen3.5_9b_int8_convrot.safetensors",
     "vae_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors?download=true",
     "vae_file": "flux2-vae.safetensors"
+  },
+  {
+    "tag": "moss-yume-v02-opt-rtx4090",
+    "enabled": true,
+    "unets": [
+      {
+        "file": "MossYume_v02_int8_convrot.safetensors",
+        "url": "https://civitai.red/api/download/models/3504438?fileId=3418026"
+      }
+    ],
+    "clip_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors?download=true",
+    "clip_file": "qwen3.5_9b_int8_convrot.safetensors",
+    "vae_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors?download=true",
+    "vae_file": "flux2-vae.safetensors",
+    "optimized": true,
+    "target_arch": "8.9",
+    "comfyui_args": "--use-sage-attention --reserve-vram 2"
+  },
+  {
+    "tag": "moss-hassaku-v03-opt-rtx4090",
+    "enabled": true,
+    "unets": [
+      {
+        "file": "hassakuMoss3_int8_convrot.safetensors",
+        "url": "https://civitai.red/api/download/models/3519053?fileId=3436977"
+      }
+    ],
+    "clip_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors?download=true",
+    "clip_file": "qwen3.5_9b_int8_convrot.safetensors",
+    "vae_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors?download=true",
+    "vae_file": "flux2-vae.safetensors",
+    "optimized": true,
+    "target_arch": "8.9",
+    "comfyui_args": "--use-sage-attention --reserve-vram 2"
+  },
+  {
+    "tag": "zit-anime-v2-opt-rtx4090",
+    "enabled": true,
+    "unets": [
+      {
+        "file": "zit_turbo_anime_v2.safetensors",
+        "url": "https://civitai.red/api/download/models/2832968?fileId=2719026"
+      }
+    ],
+    "clip_url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors?download=true",
+    "clip_file": "qwen_3_4b.safetensors",
+    "vae_url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors?download=true",
+    "vae_file": "ae.safetensors",
+    "optimized": true,
+    "target_arch": "8.9",
+    "comfyui_args": "--use-sage-attention --reserve-vram 2"
   },
   {
     "tag": "minimax-h3-image-int8",
