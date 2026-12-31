@@ -35,7 +35,7 @@
   },
   {
     "tag": "krea2-anime-v3-opt-rtx4090",
-    "enabled": true,
+    "enabled": false,
     "unets": [
       {
         "file": "krea2_turbo_anime_fp8_e4m3.safetensors",
@@ -66,7 +66,7 @@
   },
   {
     "tag": "qwen21-omni-v2-opt-rtx4090",
-    "enabled": true,
+    "enabled": false,
     "unets": [
       {
         "file": "qwen_image_2.1_int8_convrot.safetensors",
@@ -93,7 +93,7 @@
   },
   {
     "tag": "qwen21-ray-edit-turbo-v13-opt-rtx4090",
-    "enabled": true,
+    "enabled": false,
     "unets": [
       {
         "file": "ray_qwen21_edit_turbo_v13_int8_convrot.safetensors",
@@ -110,7 +110,7 @@
   },
   {
     "tag": "noct-q-v4-base-opt-rtx4090",
-    "enabled": true,
+    "enabled": false,
     "unets": [
       {
         "file": "NoctQ_V4_int8_convrot.safetensors",
@@ -127,7 +127,7 @@
   },
   {
     "tag": "qwen21-crossfade-v1-opt-rtx4090",
-    "enabled": true,
+    "enabled": false,
     "unets": [
       {
         "file": "Crossfade_v1_qwen2.1_int8_convrot.safetensors",
@@ -155,23 +155,6 @@
     "clip_file": "qwen3.5_9b_int8_convrot.safetensors",
     "vae_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors?download=true",
     "vae_file": "flux2-vae.safetensors"
-  },
-  {
-    "tag": "moss-gonzalomo-v2-flex-opt-rtx3090-4090",
-    "enabled": false,
-    "unets": [
-      {
-        "file": "gonzaLomoMoss_v20_flex_int8_convrot.safetensors",
-        "url": "https://civitai.red/api/download/models/3524740?fileId=3444117"
-      }
-    ],
-    "clip_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors?download=true",
-    "clip_file": "qwen3.5_9b_int8_convrot.safetensors",
-    "vae_url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors?download=true",
-    "vae_file": "flux2-vae.safetensors",
-    "optimized": true,
-    "target_arch": "8.6;8.9",
-    "comfyui_args": "--fast fp8_matrix_mult --use-sage-attention --reserve-vram 2"
   },
   {
     "tag": "minimax-h3-image-int8",
